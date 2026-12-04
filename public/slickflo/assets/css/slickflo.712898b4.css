@@ -3290,6 +3290,18 @@ html.js .tg-face{animation:tg-breathe 4.8s ease-in-out infinite;
   line-height:1.6}
 .ptab caption,.ptab-stack caption{caption-side:bottom;margin-top:12px;
   font-size:13.5px;color:var(--mute);text-align:left}
+/* `caption-side` IS A TABLE PROPERTY AND DIES WITH THE TABLE. The stacked
+   layouts below take the <table> out of table display to stop it sizing
+   itself to its widest row, and the moment they do, the browser stops
+   honouring caption-side:bottom: the caption reverts to being the first box
+   in the flow AND shrink-wraps to its longest word, which is what he saw,
+   a column of single words above the cards. Reported 2026-12-04, the same
+   day the display change went in, and a good argument for looking at a page
+   after changing how its boxes are generated rather than only measuring it.
+   A column flex container fills its parent like a block, so the overflow
+   stays fixed, and `order` puts the caption back underneath. */
+.ptab-stack > caption{display:block;width:100%;order:2}
+.ptab-stack > tbody{order:1}
 
 /* stacked: one card per row, each cell labelled by its column heading.
    The <thead> carries .vh and is hidden by that rule, not by one here. */
@@ -3302,7 +3314,7 @@ html.js .tg-face{animation:tg-breathe 4.8s ease-in-out infinite;
    its parent instead of measuring its contents, so there is nothing left to
    overflow. The six-column table never showed it only because its cells
    happen to break more finely; it had the same bug waiting. */
-.ptab-stack,
+.ptab-stack{display:flex;flex-direction:column}
 .ptab-stack tbody,.ptab-stack tr,.ptab-stack th,.ptab-stack td{display:block}
 .ptab-stack tr{border:1px solid var(--line);border-radius:14px;
   background:var(--card);padding:18px 20px;margin-bottom:12px;
@@ -3348,8 +3360,11 @@ html.js .tg-face{animation:tg-breathe 4.8s ease-in-out infinite;
 @media(max-width:719px){
   /* Below the measure the three-column one stacks as well, by borrowing the
      same rules rather than keeping a second set in step with them. */
-  /* The table element as well, for the reason given on .ptab-stack above. */
-  .ptab,
+  /* The table element as well, for the reason given on .ptab-stack above,
+     and the caption with it for the reason given beside the caption rule. */
+  .ptab{display:flex;flex-direction:column}
+  .ptab > caption{display:block;width:100%;order:2}
+  .ptab > tbody{order:1}
   .ptab tbody,.ptab tr,.ptab th,.ptab td{display:block}
   .ptab tr{border:1px solid var(--line);border-radius:14px;
     background:var(--card);padding:18px 20px;margin-bottom:12px}
