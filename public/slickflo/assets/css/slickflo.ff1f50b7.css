@@ -3293,6 +3293,16 @@ html.js .tg-face{animation:tg-breathe 4.8s ease-in-out infinite;
 
 /* stacked: one card per row, each cell labelled by its column heading.
    The <thead> carries .vh and is hidden by that rule, not by one here. */
+/* THE TABLE ELEMENT GOES block TOO, not just its rows and cells.
+   2026-12-04, found by the 320px sweep on the SaaS knowledge base post: the
+   rows were block but the <table> was still display:table, so its width was
+   shrink-to-fit around its widest row's MINIMUM content, 261.5px inside a
+   260px column. Two pixels of sideways scroll on the narrowest phone, from a
+   card list that has not been a table since it stacked. A block box fills
+   its parent instead of measuring its contents, so there is nothing left to
+   overflow. The six-column table never showed it only because its cells
+   happen to break more finely; it had the same bug waiting. */
+.ptab-stack,
 .ptab-stack tbody,.ptab-stack tr,.ptab-stack th,.ptab-stack td{display:block}
 .ptab-stack tr{border:1px solid var(--line);border-radius:14px;
   background:var(--card);padding:18px 20px;margin-bottom:12px;
@@ -3338,6 +3348,8 @@ html.js .tg-face{animation:tg-breathe 4.8s ease-in-out infinite;
 @media(max-width:719px){
   /* Below the measure the three-column one stacks as well, by borrowing the
      same rules rather than keeping a second set in step with them. */
+  /* The table element as well, for the reason given on .ptab-stack above. */
+  .ptab,
   .ptab tbody,.ptab tr,.ptab th,.ptab td{display:block}
   .ptab tr{border:1px solid var(--line);border-radius:14px;
     background:var(--card);padding:18px 20px;margin-bottom:12px}
