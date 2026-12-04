@@ -2954,6 +2954,16 @@ html.js .pwv-shot.rv{transition-duration:1.25s}
 .post li{position:relative;padding-left:26px}
 .post li::before{content:"";position:absolute;left:6px;top:11px;
   width:6px;height:6px;border-radius:50%;background:var(--or)}
+/* A bullet whose point takes two paragraphs: the advice, then the client
+   example that proves it. 2026-12-04, from his draft, where those example
+   paragraphs carry no list number and are therefore continuations rather
+   than bullets of their own. The first paragraph must not take .post p's
+   20px top margin or it would push itself off the bullet dot, which is
+   positioned against the LIST ITEM and does not move with the text. The
+   gap between the two is the list's own 9px, so a wrapped bullet is spaced
+   the same inside as the list is outside. */
+.post li > p{margin-top:0}
+.post li > p + p{margin-top:9px}
 /* Pull quote. A rule down the left rather than quotation marks set large:
    the author's own quote marks are already in the text, and a decorative pair
    on top of them reads as a typo. */
