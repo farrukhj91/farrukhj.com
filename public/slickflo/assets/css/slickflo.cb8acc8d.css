@@ -2840,15 +2840,22 @@ html.js .pwv-shot.rv{transition-duration:1.25s}
    height from the ratio, max-height clamps it, background-size:cover absorbs
    the difference. */
 .pbanner{position:relative;width:100%;
-  background-image:var(--cover);
-  background-size:cover;background-position:50% 0%;
   background-color:var(--navy-d);aspect-ratio:3/1;
   min-height:300px;
   display:flex;align-items:flex-end}
+/* THE PHOTOGRAPH IS AN <img>, NOT A BACKGROUND. Client 2026-12-04: every
+   image on the site must carry alt text, and a CSS background cannot. It is
+   absolutely positioned so the banner's own flex layout still drives the
+   headline, and object-fit does what background-size:cover did. The scrim
+   and the text sit above it by explicit z-index rather than by paint order,
+   because paint order is what made the two-image bug hard to see. */
+.pb-img{position:absolute;inset:0;z-index:0;width:100%;height:100%;
+  object-fit:cover;object-position:50% 0%}
 /* The gradient the picture no longer carries. In CSS it sits at the foot of
    the BANNER rather than the foot of the image, so it is under the headline at
    every height, and a raw photograph with no processing still gets one. */
-.pbanner::after{content:"";position:absolute;inset:0;pointer-events:none;
+.pbanner::after{content:"";position:absolute;inset:0;z-index:1;
+  pointer-events:none;
   /* Stops MEASURED, not chosen by eye. The first pass was tuned against two
      dark photographs and read fine; the WordPress cover he swapped in on
      2026-08-25 is a white tablet screen, and the headline's worst backdrop
@@ -2870,7 +2877,7 @@ html.js .pwv-shot.rv{transition-duration:1.25s}
    952px and the headline started 42px left of the article below it. Explicit
    basis and auto inline margins put the two on one edge. */
 .pbanner .wrap{flex:1 1 100%;max-width:1180px;margin-inline:auto;
-  position:relative;z-index:1}
+  position:relative;z-index:2}
 .pb-in{padding-bottom:44px;max-width:900px}
 .pbanner h1{font-size:clamp(27px,3.6vw,46px);line-height:1.16;
   letter-spacing:-.032em;color:#fff;
@@ -2912,15 +2919,18 @@ html.js .pwv-shot.rv{transition-duration:1.25s}
    a 197px-tall banner is a scrim fighting a photograph and losing; separating
    them is legible at any length. */
 @media(max-width:760px){
-  /* `background-image:none` now actually works: the photograph arrives as
-     --cover, so there is no inline background-image to outrank this. */
   .pbanner{display:block;aspect-ratio:auto;min-height:0;
-    background-image:none;background-color:transparent}
+    background-color:transparent}
   /* No overlay once the headline is under the picture rather than on it. */
   .pbanner::after{content:none}
-  .pbanner::before{content:"";display:block;aspect-ratio:3/1;
-    background-image:var(--cover);background-size:cover;background-position:50% 50%;
-    background-color:var(--navy-d);border-radius:0}
+  /* The same <img>, laid out as a strip above the words instead of behind
+     them. One element in two layouts, so there is no second copy of the
+     photograph that can get out of step with the first. */
+  .pb-img{position:static;width:100%;height:auto;aspect-ratio:3/1;
+    object-position:50% 50%;display:block}
+  /* A post with no photograph still gets the strip, as a flat navy block. */
+  .pbanner-ph::before{content:"";display:block;aspect-ratio:3/1;
+    background-color:var(--navy-d)}
   .pb-in{padding:24px 0 0;max-width:none}
   .pbanner h1{color:var(--ink);text-shadow:none}
   .pbanner .pmeta,.pbanner .pmeta time{color:var(--mute)}
@@ -3291,8 +3301,15 @@ html.js .tg-face{animation:tg-breathe 4.8s ease-in-out infinite;
   font-weight:650;text-align:left;padding:0 0 12px;
   border-bottom:1px solid var(--line)}
 .ptab-stack td{padding:11px 0 0;color:var(--body)}
+/* SENTENCE CASE, NOT CAPS. Client 2026-12-04: "WHO IS IT FOR; WHAT IT
+   INCLUDES. why are these headings in all CAPS? make them normal." These are
+   column headings written as ordinary phrases, and shouting them made the
+   card read as a form. The size goes up and the tracking comes down with the
+   caps: 11.5px at .07em is legible as capitals and cramped as words. The
+   orange and the weight still mark them as labels. Same change on the three
+   other rules that styled a table label. */
 .ptab-stack td::before{content:attr(data-label);display:block;
-  font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;
+  font-size:12.8px;letter-spacing:0;
   font-weight:650;color:var(--or-d);margin-bottom:3px}
 
 /* real table, three columns, above the measure where it fits */
@@ -3308,7 +3325,7 @@ html.js .tg-face{animation:tg-breathe 4.8s ease-in-out infinite;
     overflow:visible;clip:auto;clip-path:none;white-space:normal;
     display:table-header-group}
 }
-.ptab:not(.ptab-stack) thead th{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;
+.ptab:not(.ptab-stack) thead th{font-size:12.8px;letter-spacing:0;
   color:var(--or-d);border-bottom:1.5px solid var(--line-2);padding-top:0}
 .ptab:not(.ptab-stack) tbody th{color:var(--ink);font-weight:650;white-space:nowrap}
 .ptab:not(.ptab-stack) td{color:var(--body)}
@@ -3327,17 +3344,40 @@ html.js .tg-face{animation:tg-breathe 4.8s ease-in-out infinite;
   .ptab tbody th{font-size:17px;padding:0 0 12px;white-space:normal;
     border-bottom:1px solid var(--line)}
   .ptab td{padding:11px 0 0;border-bottom:none}
-  .ptab td::before{content:attr(data-label);display:block;font-size:11.5px;
-    letter-spacing:.07em;text-transform:uppercase;font-weight:650;
+  .ptab td::before{content:attr(data-label);display:block;font-size:12.8px;
+    letter-spacing:0;font-weight:650;
     color:var(--or-d);margin-bottom:3px}
 }
 
 /* ------------------------------------------ gated planner download ---
    Sits inside the article, after the release-stage checklist. */
+/* -------------------------------------------- redacted work sample ---
+   The SRS linked from the requirements section. Deliberately NOT the
+   planner's orange: two tinted cards in one article compete, and the eye
+   reads the second as another offer. This one is a quiet navy card, which
+   is what it is, a document to look at rather than something to sign up
+   for. The planner stays the only orange block on the page. */
+.wsample{margin:26px 0 30px;padding:24px 26px 22px;border-radius:16px;
+  background:var(--t-navy);border:1px solid #DDE4F3}
+.ws-label{margin:0;font-size:12.8px;font-weight:650;color:var(--navy)}
+.ws-title{margin:5px 0 0;font-size:18px;letter-spacing:-.02em;
+  font-weight:650;color:var(--ink)}
+.ws-body{margin:8px 0 0;font-size:15px;line-height:1.6;color:var(--body)}
+/* The arrow is a pseudo-element so the link text stays one unbroken
+   phrase for a screen reader and for anybody copying it. */
+.ws-link{display:inline-block;margin-top:14px;font-weight:650;
+  font-size:15.2px;color:var(--or-d);text-decoration:none;
+  border-bottom:1.5px solid rgba(217,79,0,.3);padding-bottom:1px}
+.ws-link::after{content:" \2192";white-space:nowrap}
+.ws-link:hover{border-bottom-color:var(--or-d)}
+@media(max-width:560px){
+  .wsample{padding:20px 20px 18px;border-radius:14px}
+}
+
 .plan-dl{margin:34px 0 0;padding:30px 30px 26px;border-radius:18px;
   background:var(--t-orl);border:1px solid #FBD9BF}
-.plan-eyebrow{margin:0;font-size:11.5px;letter-spacing:.08em;
-  text-transform:uppercase;font-weight:650;color:var(--or-d)}
+.plan-eyebrow{margin:0;font-size:12.8px;letter-spacing:0;
+  font-weight:650;color:var(--or-d)}
 .plan-dl h3{margin:7px 0 0;font-size:21px;letter-spacing:-.025em;
   color:var(--ink)}
 .plan-lede{margin:9px 0 0;color:var(--body);font-size:15.5px;line-height:1.62}
