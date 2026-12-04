@@ -213,8 +213,14 @@ img{max-width:100%;display:block}
   align-items:center}
 .hgrid>*{min-width:0}
 @media(max-width:960px){.hgrid{grid-template-columns:1fr;gap:48px}.hero{padding-top:60px}}
-.hero h1{font-size:clamp(38px,5.2vw,57px);line-height:1.06;letter-spacing:-.036em;
-  max-width:14ch}
+/* Sized for the headline it actually holds. The 14ch measure and 57px
+   ceiling were set for "Elevating Your Digital Presence with Excellence",
+   46 characters. His 2026-11-22 headline is 83, and at those values it set
+   as ELEVEN lines 443px tall, pushing the buttons and the subheading off
+   the first screen. A wider measure and a smaller ceiling bring it to four
+   lines without touching a word of the approved copy. */
+.hero h1{font-size:clamp(31px,4.3vw,47px);line-height:1.1;letter-spacing:-.032em;
+  max-width:23ch}
 .hero .sub{font-size:18px;line-height:1.6;max-width:47ch;margin:26px 0 34px}
 .hcta{display:flex;gap:13px;flex-wrap:wrap;align-items:center}
 /* On a narrow phone a long hero label ("Our Technical Writing Services") is
@@ -3249,3 +3255,127 @@ html.js .tg-face{animation:tg-breathe 4.8s ease-in-out infinite;
   .cbar{animation:cbar-up .32s cubic-bezier(.22,1,.36,1) both}
 }
 @keyframes cbar-up{from{transform:translateY(100%)}to{transform:none}}
+
+
+/* The closing line of the AI-ready section. Centred under a centred heading
+   and its ticked list, and held to a readable measure rather than running
+   the full width of the band. */
+.airdy-tail{max-width:62ch;margin:26px auto 0;text-align:center;
+  font-size:16.4px;line-height:1.62;color:var(--body)}
+@media(max-width:620px){.airdy-tail{text-align:left;font-size:15.6px}}
+
+/* ---------------------------------------------- article data tables ---
+   Two in the 2026-12-04 software documentation refresh, both supplied as
+   PNGs and rebuilt as HTML on his call. The reasoning is in build.post_page:
+   a search engine or a chatbot reads a table and cannot read a picture, and
+   a 1245px six-column graphic is unreadable on a phone.
+
+   TWO LAYOUTS, CHOSEN BY COLUMN COUNT, not by screen width. `.post` is 68ch
+   wide on every screen, so a six-column table is cramped on a 27in monitor
+   just as it is on a phone; `ptab-stack` therefore never lays out as a grid
+   at any width. Three columns fit the measure and become a real table above
+   720px. Neither ever scrolls sideways. */
+.ptab-wrap{margin:30px 0 0}
+.ptab,.ptab-stack{width:100%;border-collapse:collapse;font-size:15px;
+  line-height:1.6}
+.ptab caption,.ptab-stack caption{caption-side:bottom;margin-top:12px;
+  font-size:13.5px;color:var(--mute);text-align:left}
+
+/* stacked: one card per row, each cell labelled by its column heading.
+   The <thead> carries .vh and is hidden by that rule, not by one here. */
+.ptab-stack tbody,.ptab-stack tr,.ptab-stack th,.ptab-stack td{display:block}
+.ptab-stack tr{border:1px solid var(--line);border-radius:14px;
+  background:var(--card);padding:18px 20px;margin-bottom:12px;
+  box-shadow:var(--sh-xs)}
+.ptab-stack tr > th{font-size:17px;letter-spacing:-.02em;color:var(--ink);
+  font-weight:650;text-align:left;padding:0 0 12px;
+  border-bottom:1px solid var(--line)}
+.ptab-stack td{padding:11px 0 0;color:var(--body)}
+.ptab-stack td::before{content:attr(data-label);display:block;
+  font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;
+  font-weight:650;color:var(--or-d);margin-bottom:3px}
+
+/* real table, three columns, above the measure where it fits */
+.ptab:not(.ptab-stack) th,.ptab:not(.ptab-stack) td{text-align:left;vertical-align:top;padding:13px 16px 13px 0;
+  border-bottom:1px solid var(--line)}
+/* THE STACKED TABLE CARRIES BOTH CLASSES, which is what made the first
+   version of this wrong: `.ptab thead` also matched `.ptab.ptab-stack
+   thead` and un-hid the six-column table's headings at 1024px, so the card
+   list appeared under a visible stack of orange labels. Only the table that
+   is actually laid out as a table gets its headings back. */
+@media(min-width:720px){
+  .ptab:not(.ptab-stack) thead{position:static;width:auto;height:auto;
+    overflow:visible;clip:auto;clip-path:none;white-space:normal;
+    display:table-header-group}
+}
+.ptab:not(.ptab-stack) thead th{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--or-d);border-bottom:1.5px solid var(--line-2);padding-top:0}
+.ptab:not(.ptab-stack) tbody th{color:var(--ink);font-weight:650;white-space:nowrap}
+.ptab:not(.ptab-stack) td{color:var(--body)}
+.ptab:not(.ptab-stack) tr:last-child th,.ptab:not(.ptab-stack) tr:last-child td{border-bottom:none}
+.ptab .tul,.ptab-stack .tul{margin:0;padding-left:0;list-style:none;
+  display:grid;gap:4px}
+.ptab .tul li,.ptab-stack .tul li{position:relative;padding-left:15px}
+.ptab .tul li::before,.ptab-stack .tul li::before{content:"";position:absolute;
+  left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--or)}
+@media(max-width:719px){
+  /* Below the measure the three-column one stacks as well, by borrowing the
+     same rules rather than keeping a second set in step with them. */
+  .ptab tbody,.ptab tr,.ptab th,.ptab td{display:block}
+  .ptab tr{border:1px solid var(--line);border-radius:14px;
+    background:var(--card);padding:18px 20px;margin-bottom:12px}
+  .ptab tbody th{font-size:17px;padding:0 0 12px;white-space:normal;
+    border-bottom:1px solid var(--line)}
+  .ptab td{padding:11px 0 0;border-bottom:none}
+  .ptab td::before{content:attr(data-label);display:block;font-size:11.5px;
+    letter-spacing:.07em;text-transform:uppercase;font-weight:650;
+    color:var(--or-d);margin-bottom:3px}
+}
+
+/* ------------------------------------------ gated planner download ---
+   Sits inside the article, after the release-stage checklist. */
+.plan-dl{margin:34px 0 0;padding:30px 30px 26px;border-radius:18px;
+  background:var(--t-orl);border:1px solid #FBD9BF}
+.plan-eyebrow{margin:0;font-size:11.5px;letter-spacing:.08em;
+  text-transform:uppercase;font-weight:650;color:var(--or-d)}
+.plan-dl h3{margin:7px 0 0;font-size:21px;letter-spacing:-.025em;
+  color:var(--ink)}
+.plan-lede{margin:9px 0 0;color:var(--body);font-size:15.5px;line-height:1.62}
+.plan-fields{margin-top:18px;display:grid;gap:12px}
+.plan-fields .pf{display:grid;gap:5px;min-width:0}
+.planf label{font-size:13px;font-weight:600;color:var(--ink)}
+.planf input[type=text],.planf input[type=email]{width:100%;
+  box-sizing:border-box;padding:11px 13px;border:1px solid var(--line-2);
+  border-radius:10px;background:var(--bg);font:inherit;font-size:15px;
+  color:var(--ink)}
+.planf input[type=text]:focus,.planf input[type=email]:focus{outline:none;
+  border-color:var(--or);box-shadow:0 0 0 3px rgba(254,99,2,.16)}
+.planf .sub-consent{margin-top:14px}
+.planf .sub-note{margin-top:8px}
+.planf .btn{margin-top:16px}
+/* `hidden` IS AN ATTRIBUTE AND display IS A CLASS RULE, and the class wins.
+   The browser's own [hidden]{display:none} is a user-agent rule, so setting
+   display:inline-block here un-hid the link and the download sat in plain
+   sight next to the button before anybody had filled the form in. Stated
+   explicitly rather than relying on the UA rule losing quietly. */
+.plan-file{display:inline-block;margin-top:12px;font-weight:600;
+  color:var(--or-d)}
+.plan-file[hidden]{display:none}
+@media(min-width:620px){
+  .plan-fields{grid-template-columns:1fr 1fr}
+  .plan-fields .pf:last-child{grid-column:1 / -1}
+}
+@media(max-width:479px){
+  .plan-dl{padding:24px 20px 22px;border-radius:16px}
+}
+
+/* The reviewer credit under the byline. Only the refreshed article has one.
+   It follows .pmeta through the banner's two states: white on the photograph
+   above 760px, and muted ink below it, where the headline moves off the
+   picture and onto the page. Written out rather than inherited, because
+   .pmeta's colours are set on .pmeta itself and a sibling gets nothing. */
+.prevby{margin:5px 0 0;font-size:13.5px;color:var(--mute)}
+.pbanner .prevby{color:rgba(255,255,255,.7)}
+@media(max-width:760px){
+  .pbanner .prevby{color:var(--mute)}
+}

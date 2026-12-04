@@ -904,6 +904,23 @@
       if (how === "ok") {
         f.reset();
         say(f.dataset.hsOk || "Thank you.", "ok");
+        // A FORM THAT HANDS BACK A FILE, 2026-12-04: the gated planner.
+        //
+        // Two ways to the file, on purpose. window.open() is the one the
+        // client asked for, a new tab, and it is the one that can fail:
+        // this runs after the fetch resolved, so the click that authorised
+        // it is long spent and a popup blocker is entitled to stop it. It
+        // returns null when that happens, but it also returns null in
+        // browsers that report nothing, so the link is revealed either way
+        // rather than only on a detected block. Worst case the reader sees
+        // a tab AND a link, which costs nothing. Best case for the blocked
+        // reader, the file is one click away instead of lost.
+        var file = f.dataset.hsFile;
+        if (file) {
+          var link = f.querySelector(".plan-file");
+          if (link) { link.hidden = false; }
+          try { window.open(file, "_blank", "noopener"); } catch (err) {}
+        }
         // Counted only on a CONFIRMED success, not on the click. A visitor
         // who submits and fails is not a lead, and a metric that counts
         // them is worse than no metric. Defined further down this file and
@@ -1037,5 +1054,15 @@
     if (!granted || !loaded) { return; }
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ event: "form_submit", form_name: which });
+    // A SECOND, NARROWER EVENT FOR THE GATED DOWNLOAD, asked for by the
+    // content thread on 2026-12-04. `form_submit` already counts it, but a
+    // download is a different thing from an enquiry and mixing the two in
+    // one event means every report has to remember to split them again.
+    // Sent alongside rather than instead, so the existing form_submit
+    // totals do not develop a hole on the day this shipped.
+    if (which === "planner") {
+      window.dataLayer.push({ event: "template_download",
+                              file_name: "software-documentation-starter-planner" });
+    }
   };
 }());
