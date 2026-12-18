@@ -1054,15 +1054,31 @@
     if (!granted || !loaded) { return; }
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ event: "form_submit", form_name: which });
-    // A SECOND, NARROWER EVENT FOR THE GATED DOWNLOAD, asked for by the
-    // content thread on 2026-12-04. `form_submit` already counts it, but a
+    // A SECOND, NARROWER EVENT FOR THE GATED DOWNLOADS, asked for by the
+    // content thread on 2026-12-04. `form_submit` already counts them, but a
     // download is a different thing from an enquiry and mixing the two in
     // one event means every report has to remember to split them again.
     // Sent alongside rather than instead, so the existing form_submit
     // totals do not develop a hole on the day this shipped.
-    if (which === "planner") {
+    //
+    // THE PARAMETER IS `template_name`, NOT `file_name`. His 2026-12-18
+    // brief names it, and the earlier `file_name` could not have been
+    // depended on yet: the same brief reports the DOC-01 event could not be
+    // confirmed in DebugView, which is what an event nobody has built a GA4
+    // tag for looks like. Renaming it now costs nothing; renaming it after
+    // a tag exists costs a hole in the reporting.
+    //
+    // Underscores, not hyphens: GA4 parameter VALUES are free text, but
+    // these end up as dimension values in reports beside event names that
+    // are all underscored, and one hyphenated odd one out is the kind of
+    // thing that gets mistyped in a filter six months later.
+    var TEMPLATES = {
+      planner: "software_documentation_starter_planner",
+      kbtemplate: "knowledge_base_article_template"
+    };
+    if (TEMPLATES[which]) {
       window.dataLayer.push({ event: "template_download",
-                              file_name: "software-documentation-starter-planner" });
+                              template_name: TEMPLATES[which] });
     }
   };
 }());

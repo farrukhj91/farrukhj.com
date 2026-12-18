@@ -2964,6 +2964,52 @@ html.js .pwv-shot.rv{transition-duration:1.25s}
    the same inside as the list is outside. */
 .post li > p{margin-top:0}
 .post li > p + p{margin-top:9px}
+
+/* TWO OUTLINES SIDE BY SIDE, 2026-12-18, for the knowledge base article.
+   One column each for the how-to and the overview outline, so the reader
+   compares them instead of scrolling from one list to the other.
+
+   `auto-fit` with a floor rather than a media query: the measure here is
+   68ch and these two lists are the only thing on the site that has to split
+   it, so the breakpoint is wherever a column stops being readable rather
+   than a width somebody picked. Below about 600px they stack by themselves.
+
+   `min(248px, 100%)` and not a bare 248px: a grid track with a fixed
+   minimum does not shrink below it, so on a 320px screen the card would
+   have been wider than its column and pushed the page sideways. The 100%
+   is what lets it give up. */
+.kcols{margin-top:18px;display:grid;gap:12px;
+  grid-template-columns:repeat(auto-fit,minmax(min(248px,100%),1fr))}
+.kcol{border:1px solid var(--line);border-radius:14px;background:var(--card);
+  padding:18px 20px}
+.kcol-h{margin:0 0 4px;font-size:15.5px;color:var(--ink)}
+.kcol ul{margin-top:10px;gap:8px}
+.kcol li{font-size:15px;line-height:1.55}
+
+/* THE ANNOTATED EXAMPLE, 2026-12-18. Inline SVG, so it is set in the page's
+   own typeface and follows the colour tokens; see kb_example_figure() in
+   build.py for why it is drawn rather than photographed.
+
+   Everything here is a class on an SVG element, not a presentation
+   attribute, for one practical reason: `var()` does not work in an SVG
+   presentation attribute in every engine, and a fill that silently falls
+   back to black would be invisible as a bug and obvious as a mistake. */
+.kbx{display:block;width:100%;height:auto}
+.kbx-card{fill:var(--card);stroke:var(--line);stroke-width:1}
+.kbx-badge{fill:var(--or)}
+.kbx-num{fill:#fff;font-size:13px;font-weight:600;text-anchor:middle}
+.kbx-title{fill:var(--ink);font-size:21px;font-weight:600;letter-spacing:-.01em}
+.kbx-h{fill:var(--ink);font-size:14.5px;font-weight:600}
+.kbx-body,.kbx-lede,.kbx-cap,.kbx-note,.kbx-link{font-size:13.5px}
+.kbx-body{fill:var(--body)}
+.kbx-lede{fill:var(--body);font-style:italic}
+.kbx-cap{fill:var(--mute);font-style:italic;font-size:12.5px}
+.kbx-note{fill:var(--or-d)}
+.kbx-link{fill:var(--indigo);text-decoration:underline}
+.kbx-dot{fill:var(--or)}
+.kbx-shot{fill:var(--bg-alt);stroke:var(--line-2);stroke-width:1;
+  stroke-dasharray:5 4}
+.kbx-shotlabel{fill:var(--mute);font-size:12.5px;letter-spacing:.02em}
 /* Pull quote. A rule down the left rather than quotation marks set large:
    the author's own quote marks are already in the text, and a decorative pair
    on top of them reads as a typo. */
@@ -3378,8 +3424,17 @@ html.js .tg-face{animation:tg-breathe 4.8s ease-in-out infinite;
   .ptab tbody,.ptab tr,.ptab th,.ptab td{display:block}
   .ptab tr{border:1px solid var(--line);border-radius:14px;
     background:var(--card);padding:18px 20px;margin-bottom:12px}
-  .ptab tbody th{font-size:17px;padding:0 0 12px;white-space:normal;
-    border-bottom:1px solid var(--line)}
+  /* `:not(.ptab-stack)` HERE ONLY TO WIN A SPECIFICITY FIGHT, not because
+     the stacked table needs excluding: it has its own rules above. The
+     unprefixed `.ptab tbody th` lost to `.ptab:not(.ptab-stack) tbody th`
+     outside this block, so `white-space:normal` never applied and the row
+     label stayed on one line however long it got. It went unnoticed for two
+     weeks because every row label built until 2026-12-18 was one or two
+     short words; numbering them pushed one to 222px inside a 219px column.
+     A media query does not beat specificity, and a rule that only works
+     while the content stays short is not working. */
+  .ptab:not(.ptab-stack) tbody th{font-size:17px;padding:0 0 12px;
+    white-space:normal;border-bottom:1px solid var(--line)}
   .ptab td{padding:11px 0 0;border-bottom:none}
   .ptab td::before{content:attr(data-label);display:block;font-size:12.8px;
     letter-spacing:0;font-weight:650;
