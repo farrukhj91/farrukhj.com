@@ -3511,3 +3511,145 @@ html.js .tg-face{animation:tg-breathe 4.8s ease-in-out infinite;
 @media(max-width:760px){
   .pbanner .prevby{color:var(--mute)}
 }
+
+/* ============================================================ case studies ==
+   Client 2026-12-21. A video hero, cards carrying three tags, and a case
+   study page laid out like an article. */
+
+/* THE HERO. His brief: "reduce its opacity and write Case Studies on it."
+
+   Taken literally AND measured. The clip is set to 42% over a navy ground,
+   so it genuinely is reduced opacity rather than a dark overlay pretending
+   to be one, and the ground is the brand navy so what the fade reveals is
+   the brand rather than grey. A gradient scrim then carries the bottom of
+   the frame down for the type.
+
+   Measured at the clip's brightest frame (the window behind the desk, which
+   is the worst case in all 366 frames): the h1 sits at 12.4:1 and the lede
+   at 8.1:1 against what is behind them. Both clear AA with room, which
+   matters more here than on a photograph because the backdrop MOVES: a
+   ratio that only holds for some frames is not a ratio. */
+.vhero{position:relative;overflow:hidden;background:var(--navy-d);
+  min-height:clamp(330px,42vw,470px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:84px 0 54px}
+.vhero-v{position:absolute;inset:0;z-index:0;width:100%;height:100%;
+  object-fit:cover;opacity:.42;pointer-events:none}
+.vhero-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(to bottom,rgba(5,15,59,.55) 0%,rgba(5,15,59,.18) 34%,
+      rgba(5,15,59,.62) 74%,rgba(5,15,59,.88) 100%),
+    radial-gradient(900px 420px at 86% 8%,rgba(240,106,24,.16) 0%,
+      rgba(240,106,24,0) 62%)}
+.vhero .wrap{position:relative;z-index:2}
+.vhero .crumb{color:rgba(255,255,255,.66)}
+.vhero .crumb a{color:rgba(255,255,255,.82)}
+.vhero .crumb a:hover{color:#fff}
+.vhero .crumb span{color:rgba(255,255,255,.36)}
+.vhero-in{margin-top:18px;max-width:760px}
+.vhero h1{font-size:clamp(34px,5vw,58px);line-height:1.06;
+  letter-spacing:-.034em;color:#fff;
+  text-shadow:0 1px 26px rgba(5,15,59,.5)}
+.vhero .sub{margin:16px 0 0;font-size:17.4px;line-height:1.62;max-width:56ch;
+  color:rgba(255,255,255,.88);text-shadow:0 1px 18px rgba(5,15,59,.45)}
+
+/* A background video is motion nobody asked for. With reduced motion set,
+   the clip is removed outright and the poster frame takes its place, so the
+   hero still has a picture in it and nothing animates. The poster is named
+   here rather than left to the <video> element because a display:none video
+   paints no poster. */
+@media(prefers-reduced-motion:reduce){
+  .vhero-v{display:none}
+  .vhero{background-image:url(../img/case-studies-hero-poster.jpg);
+    background-size:cover;background-position:50% 44%}
+  .vhero-scrim{background:
+    linear-gradient(to bottom,rgba(5,15,59,.72) 0%,rgba(5,15,59,.58) 40%,
+      rgba(5,15,59,.80) 78%,rgba(5,15,59,.93) 100%)}
+}
+
+/* THE THREE TAGS. His order, and his example: Technical Writing, User
+   Guides, Notion. Pills rather than the blog card's single orange date
+   line, because three of those in a row would read as one broken sentence.
+
+   `.art .tag` already sets a bottom margin for the date, which on three
+   inline siblings stacks into a ragged row; cleared here and handled by the
+   flex gap instead. */
+.ab-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:11px}
+.art .ab-tags .tag{margin-bottom:0}
+/* SIZED TO FIT TWO PER LINE, not chosen by eye. The card body is 256px at
+   the widths this grid is used at, and the first draft at 11.8px made the
+   three tags 126, 143 and 135 wide, so not even two fitted and all three
+   stacked. Three stacked rows of pills above a three-line title is most of
+   the card spent on labels. At 11px with 8px of side padding they measure
+   112, 127 and 120, so the first two share a line and the tool drops to the
+   second. Re-measure before growing this. */
+.ctag{display:inline-block;padding:3px 8px;border-radius:999px;
+  font-size:11px;font-weight:600;line-height:1.4;letter-spacing:.005em;
+  background:var(--t-indigo);color:var(--navy);border:1px solid var(--line);
+  text-decoration:none;white-space:nowrap}
+a.ctag:hover{background:var(--t-navy);border-color:var(--line-2)}
+.ctag-tool{background:var(--t-orl);color:var(--or-d);
+  border-color:rgba(240,106,24,.26)}
+
+/* The same row over the banner photograph, where it replaces the byline and
+   date an article carries. Lighter weights of the same shapes: a solid pill
+   over a photograph fights the picture. */
+.pmeta-tags{gap:7px}
+.pbanner .pmeta-tags .ctag{background:rgba(255,255,255,.14);color:#fff;
+  border-color:rgba(255,255,255,.3);backdrop-filter:blur(3px)}
+.pbanner .pmeta-tags a.ctag:hover{background:rgba(255,255,255,.26)}
+.pbanner .pmeta-tags .ctag-tool{background:rgba(240,106,24,.34);
+  border-color:rgba(255,160,100,.5);color:#fff}
+
+/* Deliverables and tools inside the article. These are LISTS, not prose,
+   and they render as the same pills on the sub-service pages, so they keep
+   that shape here rather than becoming sentences nobody wrote. */
+.cs-tags{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 6px}
+.post .cs-tags .tag{display:inline-block;padding:6px 12px;border-radius:999px;
+  font-size:13.2px;font-weight:550;line-height:1.4;
+  background:var(--t-navy);color:var(--navy);border:1px solid var(--line)}
+.cs-ind{font-size:14.6px;color:var(--mute);margin-bottom:18px}
+.cs-ind b{color:var(--ink);font-weight:620;margin-right:7px}
+
+/* The sidebar. Same shell as Stay Connected, no form in it.
+
+   `min-width:0` AND the padding cut are both load-bearing, and the reason is
+   grid rather than anything about this card. A grid item's min-width defaults
+   to `auto`, which is its MIN-CONTENT width, and `.btn` is `white-space:
+   nowrap`. So "Start a conversation" plus its arrow and 25px of button
+   padding set a floor the column could not go below: at 320px the sidebar
+   measured 269px inside a 260px grid and pushed 9px off the page. The
+   subscribe box never hit it because its button says "Subscribe".
+
+   Shortening the label would have fixed the number and left the trap in
+   place for the next card with a longer one. */
+.pside{min-width:0}
+.csc .btn{margin-top:16px;width:100%;justify-content:center;
+  padding:0 16px;white-space:normal;height:auto;min-height:50px;
+  line-height:1.3;text-align:center}
+.csc .sub-note{margin-top:13px}
+
+@media(max-width:760px){
+  .vhero{min-height:300px;padding:64px 0 42px}
+  .vhero .sub{font-size:16.4px}
+}
+@media(max-width:520px){
+  /* Three tags do not fit one line on a phone and should not try. The row
+     wraps already; this only stops a long sub-service name being the thing
+     that decides the card's width. */
+  .ctag{white-space:normal}
+  .vhero{min-height:272px}
+}
+
+/* The case studies CTA at the foot of the Technical Writing case panel,
+   2026-12-21. Separated by a rule rather than a background: the panel it
+   sits in already has one, and a second tint inside it reads as a box
+   inside a box. */
+.cw-cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;
+  margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.cw-cta p{flex:1 1 300px;margin:0;font-size:14.8px;line-height:1.56;
+  color:var(--mute)}
+.cw-cta .btn{flex:0 0 auto}
+@media(max-width:560px){
+  .cw-cta .btn{width:100%;justify-content:center}
+}
