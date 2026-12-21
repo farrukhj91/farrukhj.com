@@ -3533,8 +3533,22 @@ html.js .tg-face{animation:tg-breathe 4.8s ease-in-out infinite;
   min-height:clamp(330px,42vw,470px);
   display:flex;flex-direction:column;justify-content:flex-end;
   padding:84px 0 54px}
+/* OBJECT-POSITION 20%, NOT THE DEFAULT 50%. Client 2026-12-21: "the video
+   is badly cropped from upper side. I can see half heads of each person."
+
+   The arithmetic, because eyeballing this is what produced the first one.
+   The hero is content-height, about 565px on a 1552px screen; the clip is
+   1920x1080. Covering 1552 wide scales it by 0.808, giving 873px of height
+   for a 565px frame, so 308px is cropped. Centred, that took 154px off the
+   top, which is 190px of the SOURCE frame, and the four heads sit between
+   y=94 and y=286 of 1080. The crop landed through all of them.
+
+   At 20% the top loses 62px of the frame, clear of the heads with room for
+   a taller hero. Below 768px the clip is cropped on WIDTH instead, the
+   frame being taller than it is wide there, so this does nothing and the
+   centred group stays centred. */
 .vhero-v{position:absolute;inset:0;z-index:0;width:100%;height:100%;
-  object-fit:cover;opacity:.42;pointer-events:none}
+  object-fit:cover;object-position:50% 20%;opacity:.42;pointer-events:none}
 .vhero-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;
   background:
     linear-gradient(to bottom,rgba(5,15,59,.55) 0%,rgba(5,15,59,.18) 34%,
@@ -3561,53 +3575,60 @@ html.js .tg-face{animation:tg-breathe 4.8s ease-in-out infinite;
 @media(prefers-reduced-motion:reduce){
   .vhero-v{display:none}
   .vhero{background-image:url(../img/case-studies-hero-poster.jpg);
-    background-size:cover;background-position:50% 44%}
+    background-size:cover;background-position:50% 20%}
   .vhero-scrim{background:
     linear-gradient(to bottom,rgba(5,15,59,.72) 0%,rgba(5,15,59,.58) 40%,
       rgba(5,15,59,.80) 78%,rgba(5,15,59,.93) 100%)}
 }
 
 /* THE THREE TAGS. His order, and his example: Technical Writing, User
-   Guides, Notion. Pills rather than the blog card's single orange date
-   line, because three of those in a row would read as one broken sentence.
+   Guides, Notion.
 
-   `.art .tag` already sets a bottom margin for the date, which on three
-   inline siblings stacks into a ragged row; cleared here and handled by the
-   flex gap instead. */
-.ab-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:11px}
-.art .ab-tags .tag{margin-bottom:0}
-/* SIZED TO FIT TWO PER LINE, not chosen by eye. The card body is 256px at
-   the widths this grid is used at, and the first draft at 11.8px made the
-   three tags 126, 143 and 135 wide, so not even two fitted and all three
-   stacked. Three stacked rows of pills above a three-line title is most of
-   the card spent on labels. At 11px with 8px of side padding they measure
-   112, 127 and 120, so the first two share a line and the tool drops to the
-   second. Re-measure before growing this. */
-.ctag{display:inline-block;padding:3px 8px;border-radius:999px;
-  font-size:11px;font-weight:600;line-height:1.4;letter-spacing:.005em;
-  background:var(--t-indigo);color:var(--navy);border:1px solid var(--line);
-  text-decoration:none;white-space:nowrap}
-a.ctag:hover{background:var(--t-navy);border-color:var(--line-2)}
-.ctag-tool{background:var(--t-orl);color:var(--or-d);
-  border-color:rgba(240,106,24,.26)}
+   NO BOXES. Client 2026-12-21, with a screenshot: "the blue and orange
+   background size is very off in first two case studies' tags", then "do
+   not use boxes in tags".
 
-/* The same row over the banner photograph, where it replaces the byline and
-   date an article carries. Lighter weights of the same shapes: a solid pill
-   over a photograph fights the picture. */
-.pmeta-tags{gap:7px}
-.pbanner .pmeta-tags .ctag{background:rgba(255,255,255,.14);color:#fff;
-  border-color:rgba(255,255,255,.3);backdrop-filter:blur(3px)}
-.pbanner .pmeta-tags a.ctag:hover{background:rgba(255,255,255,.26)}
-.pbanner .pmeta-tags .ctag-tool{background:rgba(240,106,24,.34);
-  border-color:rgba(255,160,100,.5);color:#fff}
+   One fault, and worth writing down because it is not obvious. `.ab-tags`
+   is a flex row and flex items STRETCH to the tallest item on their line by
+   default. The moment "Product & Software Documentation" wrapped to two
+   lines, every pill sharing that line grew to match it, so short labels
+   printed inside boxes twice their own height with the text floating at the
+   top. `align-items:flex-start` would have fixed the symptom. Removing the
+   boxes removes the whole class of problem: text has no background to get
+   the wrong size.
 
-/* Deliverables and tools inside the article. These are LISTS, not prose,
-   and they render as the same pills on the sub-service pages, so they keep
-   that shape here rather than becoming sentences nobody wrote. */
-.cs-tags{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 6px}
-.post .cs-tags .tag{display:inline-block;padding:6px 12px;border-radius:999px;
-  font-size:13.2px;font-weight:550;line-height:1.4;
-  background:var(--t-navy);color:var(--navy);border:1px solid var(--line)}
+   ONE LINE OF TEXT, NOT A FLEX ROW. The first version without boxes kept
+   the flex row, so each tag was still its own item and still wrapped one
+   per line, with the separator printed at the START of each. Three tags
+   over three lines, each opening with a middot. As plain inline text they
+   wrap like a sentence and only break where there is room.
+
+   The separator hangs off ::after rather than ::before, and leads with a
+   non-breaking space: that glues the middot to the END of the word before
+   it, so a line can never open with one. The ordinary space after it is
+   where the line is allowed to break. Neither reaches a screen reader as a
+   word. */
+.ab-tags{margin-bottom:10px;font-size:12.2px;line-height:1.55;
+  color:var(--mute)}
+.ctag{font-weight:550;letter-spacing:.004em;color:var(--mute);
+  text-decoration:none}
+a.ctag:hover{color:var(--navy);text-decoration:underline;
+  text-underline-offset:2px}
+.ctag:not(:last-child)::after{content:"\00A0\00B7 ";color:var(--line-2);
+  font-weight:400}
+.ctag-tool{color:var(--or-d);font-weight:600}
+
+/* The same line over the banner photograph, where it replaces the byline
+   and date an article carries. */
+.pmeta-tags{display:block;font-size:13.6px;line-height:1.55}
+.pbanner .pmeta-tags .ctag{color:rgba(255,255,255,.82)}
+.pbanner .pmeta-tags a.ctag:hover{color:#fff}
+.pbanner .pmeta-tags .ctag:not(:last-child)::after{color:rgba(255,255,255,.45)}
+.pbanner .pmeta-tags .ctag-tool{color:#ffb182}
+
+/* The headings inside a case study. Deliverables and Tools Used are
+   sentences now, not chips, so there is nothing left to style but the
+   spacing between a heading and the paragraph under it. */
 .cs-ind{font-size:14.6px;color:var(--mute);margin-bottom:18px}
 .cs-ind b{color:var(--ink);font-weight:620;margin-right:7px}
 
@@ -3634,10 +3655,6 @@ a.ctag:hover{background:var(--t-navy);border-color:var(--line-2)}
   .vhero .sub{font-size:16.4px}
 }
 @media(max-width:520px){
-  /* Three tags do not fit one line on a phone and should not try. The row
-     wraps already; this only stops a long sub-service name being the thing
-     that decides the card's width. */
-  .ctag{white-space:normal}
   .vhero{min-height:272px}
 }
 
