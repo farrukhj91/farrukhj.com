@@ -3614,17 +3614,33 @@ html.js .tg-face{animation:tg-breathe 4.8s ease-in-out infinite;
    is 206px on its own and no type size that stays readable puts another
    pill beside it. His reference fits three across because its card is
    twice this width. Re-measure before changing any of this. */
-.ab-tags{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;
-  margin-bottom:12px}
+.ab-tags{display:flex;flex-wrap:wrap;align-items:flex-start;
+  align-content:flex-start;gap:6px;margin-bottom:12px}
+/* ALL THREE ORANGE, his instruction of 2026-12-21: "use only orange text
+   and background in tags". The navy and blue they carried for an afternoon
+   are gone; the classes stay on the markup because the structure is still
+   service, sub-service, tool and a later restyle will want to know which is
+   which. */
 .ctag{display:inline-block;padding:4px 10px;border-radius:999px;
   font-size:11px;font-weight:600;line-height:1.5;letter-spacing:.004em;
-  text-decoration:none;background:var(--t-indigo);color:#2A3C86}
-a.ctag:hover{background:#DDE5FA}
-.ctag-sub{background:#E4F0FB;color:#1C5E96}
-a.ctag-sub:hover{background:#D3E6F8}
-.ctag-tool{background:var(--t-orl);color:var(--or-d)}
-a.ctag-tool:hover{background:#FFE4D0}
+  text-decoration:none;background:var(--t-orl);color:var(--or-d)}
+a.ctag:hover{background:#FFE4D0}
 .art .ab-tags .ctag{margin-bottom:0}
+
+/* `flex:none` IS LOAD-BEARING AND THIS COST A ROUND. He spotted it from a
+   screenshot: "the spacing of tags in the middle case study thumbnail is
+   not standardized/same as compared to the rest of two." Three cards, three
+   different gaps between the two rows of tags: 17.5px, 26.5px and 6.5px,
+   against a declared `gap:6px`.
+
+   `.art p{flex:1}` was written for the card's excerpt, and `.ab-tags` is
+   also a `p` inside the same column flex, so it matched that too. Both
+   paragraphs then shared the card's leftover height, the tag row grew
+   beyond its content, and `align-content` spread its lines to fill what it
+   had been given. The cards are grid items stretched to the tallest, so
+   every card had a different amount of slack and a different gap. The row
+   must size to its content, and its lines must pack to the top. */
+.art .ab-tags{flex:none}
 
 /* The same three on the case study itself, between the plate and the
    headline, where his reference puts them. They sit on white there, not
@@ -3662,9 +3678,17 @@ a.ctag-tool:hover{background:#FFE4D0}
    NUMBER, as the note above .art .thumb says; change both together. */
 .art .thumb-wide{aspect-ratio:16/9}
 
-/* The headings inside a case study. Deliverables and Tools Used are
-   sentences now, not chips, so there is nothing left to style but the
-   spacing between a heading and the paragraph under it. */
+/* TOOLS USED IS A ROW OF TAGS, DELIVERABLES IS PROSE, and the split is
+   his: "under tools heading: use tags not text." Deliverables he left as a
+   sentence, so it stays one. The distinction holds up on its own terms too,
+   a tool being a name you either used or did not while a deliverable is a
+   thing that wants describing.
+
+   Bigger than the card's tags because this is body copy, not a label on a
+   thumbnail, and it sits next to 17px paragraphs. */
+.cs-tags{display:flex;flex-wrap:wrap;align-items:flex-start;
+  align-content:flex-start;gap:8px;margin:2px 0 8px}
+.post .cs-tags .ctag{font-size:12.6px;padding:5px 13px}
 .cs-ind{font-size:14.6px;color:var(--mute);margin-bottom:18px}
 .cs-ind b{color:var(--ink);font-weight:620;margin-right:7px}
 
