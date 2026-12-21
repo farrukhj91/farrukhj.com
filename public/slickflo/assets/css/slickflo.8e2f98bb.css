@@ -3584,47 +3584,83 @@ html.js .tg-face{animation:tg-breathe 4.8s ease-in-out infinite;
 /* THE THREE TAGS. His order, and his example: Technical Writing, User
    Guides, Notion.
 
-   NO BOXES. Client 2026-12-21, with a screenshot: "the blue and orange
-   background size is very off in first two case studies' tags", then "do
-   not use boxes in tags".
+   THE PILLS ARE BACK, and the thing that was actually wrong is fixed.
+   2026-12-21 he saw them oversized, said "the blue and orange background
+   size is very off", I removed the backgrounds, and he corrected that: "you
+   have removed the background from the tags in the thumbnail which is not
+   what is asked. I just wanted to fix it size and area... rn, it looks so
+   plain and doesn't give idea that there are three tags." Three plain words
+   in a row read as one phrase. Three pills read as three tags.
 
-   One fault, and worth writing down because it is not obvious. `.ab-tags`
-   is a flex row and flex items STRETCH to the tallest item on their line by
-   default. The moment "Product & Software Documentation" wrapped to two
-   lines, every pill sharing that line grew to match it, so short labels
-   printed inside boxes twice their own height with the text floating at the
-   top. `align-items:flex-start` would have fixed the symptom. Removing the
-   boxes removes the whole class of problem: text has no background to get
-   the wrong size.
+   THE FAULT WAS ONE LINE, AND IT IS WORTH KNOWING. `.ab-tags` is a flex row
+   and flex items STRETCH to the tallest item on their line by default. The
+   moment "Product & Software Documentation" wrapped to two lines, every
+   pill sharing that line grew to match it and printed a short word inside a
+   box twice its own height, text floating at the top. `align-items:
+   flex-start` is the whole fix; nothing was ever wrong with the colours.
 
-   ONE LINE OF TEXT, NOT A FLEX ROW. The first version without boxes kept
-   the flex row, so each tag was still its own item and still wrapped one
-   per line, with the separator printed at the START of each. Three tags
-   over three lines, each opening with a middot. As plain inline text they
-   wrap like a sentence and only break where there is room.
+   Shaped on the reference he sent: a soft tint of the text's own hue, no
+   border, fully rounded, roomy sides. Three hues so the three tags read as
+   three kinds of thing rather than one list: the service in navy, the
+   sub-service in a cooler blue, the tool in orange.
 
-   The separator hangs off ::after rather than ::before, and leads with a
-   non-breaking space: that glues the middot to the END of the word before
-   it, so a line can never open with one. The ordinary space after it is
-   where the line is allowed to break. Neither reaches a screen reader as a
-   word. */
-.ab-tags{margin-bottom:10px;font-size:12.2px;line-height:1.55;
-  color:var(--mute)}
-.ctag{font-weight:550;letter-spacing:.004em;color:var(--mute);
-  text-decoration:none}
-a.ctag:hover{color:var(--navy);text-decoration:underline;
-  text-underline-offset:2px}
-.ctag:not(:last-child)::after{content:"\00A0\00B7 ";color:var(--line-2);
-  font-weight:400}
-.ctag-tool{color:var(--or-d);font-weight:600}
+   SIZED FROM MEASUREMENTS, not by eye, and the numbers are here so the
+   next person does not have to take them again. The card body is 256px at
+   the widths this grid uses. At 11.5px with 11px of side padding the three
+   SOP tags came out 119, 134 and 127, so 119+6+134 overflowed by three
+   pixels and all three stacked. At 11px with 10px of padding they fit.
 
-/* The same line over the banner photograph, where it replaces the byline
-   and date an article carries. */
-.pmeta-tags{display:block;font-size:13.6px;line-height:1.55}
-.pbanner .pmeta-tags .ctag{color:rgba(255,255,255,.82)}
-.pbanner .pmeta-tags a.ctag:hover{color:#fff}
-.pbanner .pmeta-tags .ctag:not(:last-child)::after{color:rgba(255,255,255,.45)}
-.pbanner .pmeta-tags .ctag-tool{color:#ffb182}
+   TWO LINES IS THE FLOOR, not a fault: "Product & Software Documentation"
+   is 206px on its own and no type size that stays readable puts another
+   pill beside it. His reference fits three across because its card is
+   twice this width. Re-measure before changing any of this. */
+.ab-tags{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;
+  margin-bottom:12px}
+.ctag{display:inline-block;padding:4px 10px;border-radius:999px;
+  font-size:11px;font-weight:600;line-height:1.5;letter-spacing:.004em;
+  text-decoration:none;background:var(--t-indigo);color:#2A3C86}
+a.ctag:hover{background:#DDE5FA}
+.ctag-sub{background:#E4F0FB;color:#1C5E96}
+a.ctag-sub:hover{background:#D3E6F8}
+.ctag-tool{background:var(--t-orl);color:var(--or-d)}
+a.ctag-tool:hover{background:#FFE4D0}
+.art .ab-tags .ctag{margin-bottom:0}
+
+/* The same three on the case study itself, between the plate and the
+   headline, where his reference puts them. They sit on white there, not
+   over a picture, so they are the same tinted pills as the card and want no
+   dark variant. */
+.pmeta-tags{display:flex;flex-wrap:wrap;align-items:flex-start;gap:7px;
+  margin:0 0 14px}
+.pbanner .pmeta-tags .ctag{font-size:12.5px;padding:5px 13px}
+
+/* THE CASE STUDY PLATE IS A STRIP, NOT A BACKDROP.
+   2026-12-21, his brief: thumbnails are "text in white on SlickFlo branding
+   dark backgrounds", and the plate carries the case study's title. An
+   article's banner lays the headline OVER the photograph, which here would
+   print the title twice, at two sizes, one of them uneditable. His own
+   reference stacks them: plate, tags, headline in ink underneath. `.pbanner`
+   already does that below 760px for a different reason, so this asks for
+   the same layout at every width rather than writing a second one. */
+.pbanner-plate{display:block;aspect-ratio:auto;min-height:0;
+  background-color:transparent}
+.pbanner-plate::after{content:none}
+/* HELD TO THE CONTENT WIDTH AND ROUNDED, not bled to the edges. At 16:9 a
+   full-bleed plate is 676px tall on a 1200px screen, which is most of a
+   first screen spent on a picture of the title. His references are cards
+   with rounded corners, and the article under this one is set to `.wrap`,
+   so the plate lines up with it. */
+.pbanner-plate .pb-img{position:static;display:block;height:auto;
+  width:calc(100% - 48px);max-width:1180px;margin:0 auto;
+  aspect-ratio:16/9;object-position:50% 50%;border-radius:16px}
+.pbanner-plate .pb-in{padding:30px 0 0;max-width:none}
+.pbanner-plate h1{color:var(--ink);text-shadow:none}
+
+/* The card's thumbnail at the plate's own 16:9. The blog's 3:1 strip is
+   right for a photograph and wrong for a plate with three lines of title on
+   it: `cover` would crop the words off. THE CARD AND THE PLATE SHARE THIS
+   NUMBER, as the note above .art .thumb says; change both together. */
+.art .thumb-wide{aspect-ratio:16/9}
 
 /* The headings inside a case study. Deliverables and Tools Used are
    sentences now, not chips, so there is nothing left to style but the
